@@ -10,6 +10,15 @@
     />
 
     <template v-else-if="store.selectedAnimal">
+      <v-btn
+        variant="text"
+        prepend-icon="mdi-arrow-left"
+        class="mb-4 px-0"
+        @click="router.push({ name: 'animal-list' })"
+      >
+        Voltar para listagem
+      </v-btn>
+
       <PhotoCarousel :photos="store.selectedAnimal.photos" class="mb-6 rounded-lg overflow-hidden" />
 
       <v-row>
@@ -60,7 +69,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted } from 'vue';
-import { useRoute } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import PhotoCarousel from '../components/animals/PhotoCarousel.vue';
 import EmptyState from '../components/common/EmptyState.vue';
 import { useAnimalStore } from '../stores/animalStore';
@@ -68,6 +77,7 @@ import { AnimalSex, AnimalSize, AnimalType } from '../types/animal.types';
 
 const store = useAnimalStore();
 const route = useRoute();
+const router = useRouter();
 
 const typeLabel = computed(() => {
   if (!store.selectedAnimal) return '';
