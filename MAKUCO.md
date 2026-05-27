@@ -1,36 +1,50 @@
-# MAKUCO.md <!--- Edit this file to provide project-specific guidance for Makuco agents -->
+# MAKUCO.md
 
-This file provide guidance for Makuco agents.
+This file provides project-specific guidance for Makuco agents.
 
-## What is [Project Name]?
+## What is CatDog?
 
-[Project Name] is a [brief description of the project, its purpose, and its main features].
-Uses [technology stack] and follows [architecture style] principles.
+CatDog (by Wilde) is a platform for publishing and discovering dogs and cats available for adoption.
+It replaces informal social media channels with a single organized site where any visitor can browse animals, see donor contact data, and start the adoption process — no registration required.
+Uses Vue 3 + Vuetify (frontend), Node.js + TypeScript (backend), MongoDB via Mongoose, all containerized with Docker.
 
 ## Tech Stack
 
-- TypeScript
-- Node.js
-- [Other relevant technologies, frameworks, libraries]
+- **Frontend**: Vue 3, Vuetify, TypeScript, Vite
+- **Backend**: Node.js, TypeScript, Express (or Fastify — TBD)
+- **Database**: MongoDB (Mongoose ODM)
+- **Testing**: Vitest (unit + component)
+- **Quality**: SonarQube (project key: `catdog-wilde`)
+- **Infrastructure**: Docker
 
 ## Architecture
 
-- Entry point: src/index.ts — the main file that initializes the application and starts the server.
-- Domains: src/domains/ — contains the core business logic, organized by domain. Each domain has its own folder with services, models, and repositories.
-- Shared: src/utils/ — contains shared utilities, helpers, and common code used across domains.
-- Configuration: src/config/ — contains configuration files and environment variable management.
+- Layered monolith: public SPA + REST API.
+- Backend entry: `src/backend/src/index.ts`
+- Frontend entry: `src/frontend/index.html`
+- Domains in `src/backend/src/domains/` — each has controller / service / repository / schema.
+- Vue pages in `src/frontend/src/views/`; state in Pinia stores.
+- Public routes require no authentication. Admin area protected (out of scope for FEATURE-001).
 
 ## Code Rules
 
-- **Do NOT** use `any` type. Always strive for precise typing to ensure type safety and maintainability.
+1. **No `any` type** — always use precise TypeScript types.
+2. **English in code**, Portuguese (BR) in UI text and messages.
+3. **Early return / guard clause** — no nested `if` blocks; no `else` after return/throw.
+4. **No primitive obsession** — wrap domain values with meaningful types.
+5. **Path alias** `~/` maps to `src/` in all tsconfig files.
+6. **REST API**: plural noun, kebab-case paths (`/api/animals`, `/api/animals/:id`).
+7. **Test coverage**: minimum 80% on modified files; SonarQube gate must pass.
 
 ## Design System
 
-- [Design System Name] is the design system used in this project, providing a set of reusable components, styles, and guidelines to ensure a consistent and cohesive user interface across the application.
+Vuetify — used for layout, form controls, cards, dialogs, and responsive grid.
+Custom theme: green and white (identity defined, not yet implemented in code).
 
 ## Key Patterns
 
-- Path alias ~/ maps to src/ (configured in tsconfig.json paths and resolved by tsup/esbuild)
-- vscode codegenerator maps to .github/ folder in target projects; claude maps to .claude/
-- Starter assets use __dirname to resolve paths at runtime, which points into dist/ after build
-- The project is in Portuguese (BR) — prompts, error messages, and documentation are in Portuguese
+- Filter state reflected in URL query string (Vue Router query params).
+- Mongoose domain schemas co-located with repository and service per domain folder.
+- Seed script must be idempotent (upsert by unique identifier, not insert-only).
+- Animal must have at least 1 photo to appear in public listing (enforced at query level).
+- Donor data exposed publicly: name and city only — no email or phone on any public endpoint.
